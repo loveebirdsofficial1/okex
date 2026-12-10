@@ -6,6 +6,7 @@ import { useCurrency } from '../contexts/CurrencyContext';
 import {
   formatCurrency,
   formatDate,
+  formatInr,
   getCreditScoreTier,
   inrToUsd,
   usdToInr,
@@ -834,7 +835,7 @@ function UserCard({
 
                 <p className="text-gray-400 text-[10px] mt-0.5">
                   {u.bank_account_holder || ''}{' '}
-                  ·{' '}
+                  •{' '}
                   {u.bank_account_number || ''}
                   {u.bank_ifsc
                     ? ` · ${u.bank_ifsc}`
@@ -2007,7 +2008,7 @@ function TransactionsTab() {
 
                             <p>
                               {t.bank_details.account_holder || ''}{' '}
-                              ·{' '}
+                              •{' '}
                               {t.bank_details.account_number || ''}
                             </p>
 
@@ -3935,7 +3936,7 @@ function WalletsTab({
                     </div>
 
                     <p className="text-gray-400 text-xs mt-0.5">
-                      {b.account_holder || ''} ·{' '}
+                      {b.account_holder || ''} •{' '}
                       {b.account_number || ''}
                       {b.ifsc_code
                         ? ` · ${b.ifsc_code}`
