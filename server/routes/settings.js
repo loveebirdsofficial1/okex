@@ -4,7 +4,7 @@ import { protect, adminOnly } from '../middleware/auth.js';
 
 const router = express.Router();
 
-const DEFAULTS = { inr_rate: 85, site_referral_code: 'J9115UTT', support_telegram: 'GeminieSupportBot' };
+const DEFAULTS = { inr_rate: 85, site_referral_code: 'J9115UTT', support_telegram: 'OkExchangeSupportBot' };
 
 /* =========================
    PUBLIC SETTINGS (no auth)

@@ -8,7 +8,6 @@ import {
   formatDate,
   formatInr,
   getCreditScoreTier,
-  inrToUsd,
   usdToInr,
 } from '../lib/utils';
 import { compressImage } from '../lib/image';
@@ -246,7 +245,6 @@ function AmountDialog({
   onSubmit,
   onClose,
 }) {
-  const { inrToUsd } = useCurrency();
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -263,8 +261,8 @@ function AmountDialog({
     setError('');
 
     try {
-      /* Form is in INR (whole rupees); totals are stored in USDT. */
-      await onSubmit(inrToUsd(value));
+      /* Form is in INR (whole rupees); the server converts to USDT. */
+      await onSubmit(value);
     } catch (err) {
       console.error(err);
       setError(getApiError(err));
@@ -330,7 +328,7 @@ function UserCard({
   user: u,
   onRefresh,
 }) {
-  const { inrRate, inrToUsd } = useCurrency();
+  const { inrRate } = useCurrency();
 
   const [balanceDialog, setBalanceDialog] =
     useState(false);
@@ -368,6 +366,9 @@ function UserCard({
   const [balanceAmount, setBalanceAmount] =
     useState('');
 
+  const [balanceFull, setBalanceFull] =
+    useState(false);
+
   const [balanceAction, setBalanceAction] =
     useState('add');
 
@@ -383,8 +384,14 @@ function UserCard({
   const [freezeAmount, setFreezeAmount] =
     useState('');
 
+  const [freezeFull, setFreezeFull] =
+    useState(false);
+
   const [unfreezeAmount, setUnfreezeAmount] =
     useState('');
+
+  const [unfreezeFull, setUnfreezeFull] =
+    useState(false);
 
   const [loading, setLoading] =
     useState(false);
@@ -460,12 +467,14 @@ function UserCard({
           `/users/${userId}/adjust-balance`,
           {
             action: balanceAction,
-            amount: inrToUsd(amountInr),
+            amount_inr: amountInr,
+            full_balance: balanceFull,
           }
         ),
       () => {
         setBalanceDialog(false);
         setBalanceAmount('');
+        setBalanceFull(false);
       }
     );
   }
@@ -491,11 +500,15 @@ function UserCard({
       () =>
         api.post(
           `/users/${userId}/freeze`,
-          { amount: inrToUsd(amountInr) }
+          {
+            amount_inr: amountInr,
+            full_balance: freezeFull,
+          }
         ),
       () => {
         setFreezeDialog(false);
         setFreezeAmount('');
+        setFreezeFull(false);
       }
     );
   }
@@ -521,11 +534,15 @@ function UserCard({
       () =>
         api.post(
           `/users/${userId}/unfreeze`,
-          { amount: inrToUsd(amountInr) }
+          {
+            amount_inr: amountInr,
+            full_balance: unfreezeFull,
+          }
         ),
       () => {
         setUnfreezeDialog(false);
         setUnfreezeAmount('');
+        setUnfreezeFull(false);
       }
     );
   }
@@ -1035,6 +1052,7 @@ function UserCard({
         onClose={() => {
           setBalanceDialog(false);
           setBalanceAmount('');
+          setBalanceFull(false);
         }}
         title="Adjust Balance"
       >
@@ -1082,9 +1100,10 @@ function UserCard({
               min="0"
               step="1"
               value={balanceAmount}
-              onChange={(e) =>
-                setBalanceAmount(e.target.value)
-              }
+              onChange={(e) => {
+                setBalanceAmount(e.target.value);
+                setBalanceFull(false);
+              }}
               placeholder="0.00"
               className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
             />
@@ -1093,6 +1112,18 @@ function UserCard({
               <p className="text-gray-400 text-[11px] mt-1">
                 Available balance:{' '}
                 {formatCurrency(availableBalance)}
+                {availableBalance > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBalanceAmount(String(Math.round(usdToInr(availableBalance))));
+                      setBalanceFull(true);
+                    }}
+                    className="ml-1.5 text-sky-600 font-semibold hover:underline"
+                  >
+                    Use max
+                  </button>
+                )}
               </p>
             )}
           </div>
@@ -1114,6 +1145,7 @@ function UserCard({
         onClose={() => {
           setFreezeDialog(false);
           setFreezeAmount('');
+          setFreezeFull(false);
         }}
         title="Freeze User Balance"
       >
@@ -1158,18 +1190,31 @@ function UserCard({
           <input
             type="number"
             min="0"
-            max={usdToInr(availableBalance)}
+            max={Math.round(usdToInr(availableBalance))}
             step="1"
             value={freezeAmount}
-            onChange={(e) =>
-              setFreezeAmount(e.target.value)
-            }
+            onChange={(e) => {
+              setFreezeAmount(e.target.value);
+              setFreezeFull(false);
+            }}
             placeholder="Freeze amount"
             className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
 
           <p className="text-gray-400 text-[11px]">
             Maximum: {formatCurrency(availableBalance)}
+            {availableBalance > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFreezeAmount(String(Math.round(usdToInr(availableBalance))));
+                  setFreezeFull(true);
+                }}
+                className="ml-1.5 text-sky-600 font-semibold hover:underline"
+              >
+                Use max
+              </button>
+            )}
           </p>
 
           <button
@@ -1194,6 +1239,7 @@ function UserCard({
         onClose={() => {
           setUnfreezeDialog(false);
           setUnfreezeAmount('');
+          setUnfreezeFull(false);
         }}
         title="Unfreeze User Balance"
       >
@@ -1228,18 +1274,31 @@ function UserCard({
           <input
             type="number"
             min="0"
-            max={usdToInr(frozenBalance)}
+            max={Math.round(usdToInr(frozenBalance))}
             step="1"
             value={unfreezeAmount}
-            onChange={(e) =>
-              setUnfreezeAmount(e.target.value)
-            }
+            onChange={(e) => {
+              setUnfreezeAmount(e.target.value);
+              setUnfreezeFull(false);
+            }}
             placeholder="Unfreeze amount"
             className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
 
           <p className="text-gray-400 text-[11px]">
             Maximum: {formatCurrency(frozenBalance)}
+            {frozenBalance > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setUnfreezeAmount(String(Math.round(usdToInr(frozenBalance))));
+                  setUnfreezeFull(true);
+                }}
+                className="ml-1.5 text-sky-600 font-semibold hover:underline"
+              >
+                Use max
+              </button>
+            )}
           </p>
 
           <button
@@ -1468,7 +1527,7 @@ function UserCard({
           onSubmit={async (amount) => {
             await api.post(
               `/users/${userId}/add-deposit`,
-              { amount }
+              { amount_inr: amount }
             );
 
             setDepositDialog(false);
@@ -1488,7 +1547,7 @@ function UserCard({
           onSubmit={async (amount) => {
             await api.post(
               `/users/${userId}/add-withdrawal`,
-              { amount }
+              { amount_inr: amount }
             );
 
             setWithdrawDialog(false);
@@ -1508,7 +1567,7 @@ function UserCard({
           onSubmit={async (amount) => {
             await api.post(
               `/users/${userId}/add-profit`,
-              { amount }
+              { amount_inr: amount }
             );
 
             setProfitDialog(false);

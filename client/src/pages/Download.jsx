@@ -10,7 +10,7 @@ import {
 import api from '../lib/api';
 
 const DEFAULT_APK_URL =
-  'https://trades-with-all-1.onrender.com/downloads/GeminiTrades.apk';
+  'https://trades-with-all-1.onrender.com/downloads/OkExchange.apk';
 
 export default function Download() {
   const [apkUrl, setApkUrl] = useState(DEFAULT_APK_URL);
@@ -34,30 +34,30 @@ export default function Download() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-white to-white">
-      <header className="max-w-3xl mx-auto px-4 py-5 flex items-center justify-between">
+    <div className="min-h-screen bg-[#08090B] relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[520px] rounded-full bg-[#D4AF37]/10 blur-[120px]" />
+      <header className="relative max-w-3xl mx-auto px-4 py-5 flex items-center justify-between">
         <Link
           to="/"
-          className="flex items-center gap-2 text-gray-500 hover:text-sky-600 text-sm font-medium"
+          className="flex items-center gap-2 text-[#9C978A] hover:text-[#E6C766] text-sm font-medium"
         >
           <ArrowLeft size={16} />
           Back
         </Link>
 
-        <div className="flex items-center gap-2">
-          <img src="/logo.png" alt="Gemini Trades" className="w-8 h-8 object-contain" />
-          <span className="font-bold text-sky-600 text-sm">Gemini Trades</span>
-        </div>
+        <Link to="/">
+          <img src="/logo-wide.jpg" alt="Ok Exchange" className="h-9 w-auto max-w-[160px] object-contain" />
+        </Link>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 pb-16">
-        <div className="bg-white rounded-2xl border border-sky-100 shadow-sm p-6 sm:p-8 text-center">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center p-2">
-            <img src="/logo.png" alt="Gemini Trades" className="w-full h-full object-contain" />
+      <main className="relative max-w-3xl mx-auto px-4 pb-16">
+        <div className="bg-[#0E0F12] rounded-2xl border border-[#D4AF37]/15 shadow-2xl p-6 sm:p-8 text-center">
+          <div className="w-28 h-16 mx-auto rounded-2xl bg-black border border-[#D4AF37]/20 flex items-center justify-center p-2">
+            <img src="/logo-wide.jpg" alt="Ok Exchange" className="w-full h-full object-contain" />
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 font-heading mt-4">
-            Gemini Trades Android App
+            Ok Exchange Android App
           </h1>
 
           <p className="text-sm text-gray-500 mt-1">

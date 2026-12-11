@@ -367,7 +367,7 @@ export default function Trade() {
             type: ColorType.Solid,
             color: 'transparent',
           },
-          textColor: '#9ca3af',
+          textColor: '#837E71',
           fontSize: 11,
         },
 
@@ -444,7 +444,7 @@ export default function Trade() {
       const lineSeries = chart.addSeries(
         LineSeries,
         {
-          color: '#26DDF9',
+          color: '#D4AF37',
           lineWidth: 2,
           priceLineVisible: false,
           lastValueVisible: false,

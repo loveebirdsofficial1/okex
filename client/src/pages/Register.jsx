@@ -88,18 +88,21 @@ useEffect(() => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-[#08090B] px-4 py-10 relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-[#D4AF37]/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -bottom-40 -right-20 w-[420px] h-[420px] rounded-full bg-[#D4AF37]/[0.06] blur-[110px]" />
+
+      <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <img src="/logo.png" alt="Gemini Trades logo" className="w-10 h-10 object-contain" />
-            <span className="text-3xl font-bold text-sky-600">Gemini Trades</span>
-          </div>
-          <p className="text-gray-500 text-sm">Secure cryptocurrency trading platform</p>
+          <Link to="/" className="inline-block">
+            <img src="/logo-wide.jpg" alt="Ok Exchange logo" className="h-12 w-auto max-w-[230px] object-contain mx-auto" />
+          </Link>
+          <p className="text-[#837E71] text-sm mt-3">Secure cryptocurrency trading platform</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-sky-100 p-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6 text-center">Create Account</h2>
+        <div className="relative bg-[#0E0F12]/95 backdrop-blur rounded-2xl shadow-2xl border border-[#D4AF37]/15 p-8 overflow-hidden">
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-px gold-hairline" />
+          <h2 className="text-xl font-semibold text-[#F4EFE3] mb-6 text-center font-heading">Create your account</h2>
 
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg mb-6">

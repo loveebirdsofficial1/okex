@@ -42,7 +42,7 @@ app.use(
 app.get('/', (req, res) => {
   res.json({
     status: 'ok',
-    message: 'Gemini Trades API is running',
+    message: 'Ok Exchange API is running',
   });
 });
 

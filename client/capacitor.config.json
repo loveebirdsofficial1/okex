@@ -1,10 +1,10 @@
 {
-  "appId": "com.geminitrades.app",
-  "appName": "Gemini Trades",
+  "appId": "com.okexchange.app",
+  "appName": "Ok Exchange",
   "webDir": "dist",
   "plugins": {
     "SystemBars": {
-      "style": "LIGHT",
+      "style": "DARK",
       "insetsHandling": "native"
     }
   }

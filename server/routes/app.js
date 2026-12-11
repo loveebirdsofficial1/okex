@@ -7,7 +7,7 @@ const router = express.Router();
 
 const DEFAULT_APK_URL =
   process.env.APP_APK_URL ||
-  'https://trades-with-all-1.onrender.com/downloads/GeminiTrades.apk';
+  'https://trades-with-all-1.onrender.com/downloads/OkExchange.apk';
 
 const DEFAULTS = {
   app_version_code: 10,

@@ -42,7 +42,7 @@ export default function Layout() {
     const fetchNotifications = async () => {
       try {
         const res = await api.get('/notifications');
-        const unread = res.data.filter(n => !n.is_read).length;
+        const unread = res.data.filter((n) => !n.is_read).length;
         setUnreadCount(unread);
       } catch {
         setUnreadCount(0);
@@ -75,38 +75,55 @@ export default function Layout() {
       : []),
   ];
 
-  const sidebarWidth = expanded ? 'w-56' : 'w-16';
+  const currentLabel =
+    allNavItems.find(
+      (item) => location.pathname === item.to || (item.to !== '/' && location.pathname.startsWith(item.to))
+    )?.label || 'Ok Exchange';
+
+  const BrandMark = ({ small = false }) => (
+    <div
+      className={`relative flex items-center justify-center overflow-hidden rounded-xl bg-black ring-1 ring-[#D4AF37]/25 ${
+        small ? 'h-9 w-9' : 'h-10 w-10'
+      }`}
+    >
+      <span className={`font-heading font-extrabold text-gold-gradient ${small ? 'text-sm' : 'text-base'}`}>
+        OK
+      </span>
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px gold-hairline" />
+    </div>
+  );
 
   const SidebarContent = ({ isMobile = false }) => (
     <div
       className={`
-        flex flex-col h-full bg-white border-r border-sky-100
+        flex flex-col h-full bg-[#0A0B0D] border-r border-[#D4AF37]/10
         transition-all duration-300 ease-in-out
-        ${isMobile ? 'w-64' : sidebarWidth}
+        ${isMobile ? 'w-64' : expanded ? 'w-60' : 'w-[72px]'}
       `}
     >
-      <div className={`
-        flex items-center h-16 px-4 border-b border-sky-100
-        ${expanded || isMobile ? 'justify-between' : 'justify-center'}
-      `}>
-        {(expanded || isMobile) && (
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-white border border-sky-100 flex items-center justify-center flex-shrink-0 p-0.5">
-              <img src="/logo.png" alt="Gemini Trades logo" className="w-full h-full object-contain" />
-            </div>
-            <span className="text-sm font-bold text-sky-600 truncate whitespace-nowrap">
-              Gemini Trades
-            </span>
-          </div>
-        )}
-        {!isMobile && !expanded && (
-          <div className="w-8 h-8 rounded-lg bg-white border border-sky-100 flex items-center justify-center p-0.5">
-            <img src="/logo.png" alt="Gemini Trades logo" className="w-full h-full object-contain" />
-          </div>
+      <div
+        className={`
+          flex items-center h-16 border-b border-[#D4AF37]/10
+          ${expanded || isMobile ? 'justify-between px-4' : 'justify-center px-2'}
+        `}
+      >
+        {expanded || isMobile ? (
+          <NavLink to="/dashboard" className="flex items-center gap-2.5 min-w-0 group">
+            <img
+              src="/logo-wide.jpg"
+              alt="Ok Exchange"
+              className="h-9 w-auto max-w-[150px] object-contain"
+            />
+            <span className="sr-only">Ok Exchange</span>
+          </NavLink>
+        ) : (
+          <NavLink to="/dashboard" aria-label="Ok Exchange">
+            <BrandMark small />
+          </NavLink>
         )}
       </div>
 
-      <nav className="flex-1 py-4 space-y-1 px-2">
+      <nav className="flex-1 py-5 space-y-1.5 px-2.5">
         {allNavItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -115,29 +132,31 @@ export default function Layout() {
               to={item.to}
               end={item.to === '/dashboard'}
               className={({ isActive }) => `
-                flex items-center gap-3 px-3 py-2.5 rounded-lg
-                transition-all duration-200 group relative
+                flex items-center gap-3 px-3 py-2.5 rounded-xl
+                transition-all duration-200 group relative overflow-hidden
                 ${isActive
-                  ? 'bg-sky-50 text-sky-600'
-                  : 'text-gray-500 hover:text-sky-600 hover:bg-sky-50/50'
+                  ? 'text-[#F3DC93] bg-[#D4AF37]/10 ring-1 ring-inset ring-[#D4AF37]/25'
+                  : 'text-[#8C8777] hover:text-[#EBD693] hover:bg-[#D4AF37]/[0.06]'
                 }
-                ${!expanded && !isMobile ? 'justify-center' : ''}
+                ${!expanded && !isMobile ? 'justify-center px-2' : ''}
               `}
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-sky-500 rounded-r-full" />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[3px] rounded-r-full bg-[#D4AF37] shadow-[0_0_12px_rgba(212,175,55,0.8)]" />
                   )}
                   <Icon
-                    size={20}
-                    className={`flex-shrink-0 ${isActive ? 'text-sky-500' : 'text-gray-400 group-hover:text-sky-500'}`}
+                    size={19}
+                    className={`flex-shrink-0 ${
+                      isActive ? 'text-[#E9CB70]' : 'text-[#7A7566] group-hover:text-[#D9B44A]'
+                    }`}
                   />
                   {(expanded || isMobile) && (
-                    <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>
+                    <span className="text-[13.5px] font-semibold whitespace-nowrap tracking-wide">{item.label}</span>
                   )}
                   {!expanded && !isMobile && (
-                    <div className="absolute left-full ml-3 px-2.5 py-1 rounded-md bg-gray-900 text-xs font-medium text-white opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap z-50">
+                    <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-[#16140D] border border-[#D4AF37]/25 text-xs font-medium text-[#F3DC93] opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-xl">
                       {item.label}
                     </div>
                   )}
@@ -148,101 +167,136 @@ export default function Layout() {
         })}
       </nav>
 
-      <div className={`border-t border-sky-100 p-2 space-y-1 ${!expanded && !isMobile ? 'px-2' : 'px-3'}`}>
+      <div className={`border-t border-[#D4AF37]/10 p-2.5 space-y-1 ${!expanded && !isMobile ? 'px-2' : 'px-3'}`}>
         <button
           onClick={() => setExpanded(!expanded)}
-          className={`hidden md:flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-gray-400 hover:text-sky-600 hover:bg-sky-50 transition-all duration-200 ${!expanded ? 'justify-center' : ''}`}
+          className={`hidden md:flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-[#7A7566] hover:text-[#EBD693] hover:bg-[#D4AF37]/[0.06] transition-all duration-200 ${
+            !expanded ? 'justify-center' : ''
+          }`}
         >
-          <ChevronLeft size={20} className={`flex-shrink-0 transition-transform duration-300 ${expanded ? '' : 'rotate-180'}`} />
-          {expanded && <span className="text-sm font-medium whitespace-nowrap">Collapse</span>}
+          <ChevronLeft
+            size={19}
+            className={`flex-shrink-0 transition-transform duration-300 ${expanded ? '' : 'rotate-180'}`}
+          />
+          {expanded && <span className="text-[13px] font-semibold whitespace-nowrap">Collapse</span>}
         </button>
 
         <NavLink
           to="/dashboard/notifications"
           className={({ isActive }) => `
-            flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative
-            ${isActive ? 'bg-sky-50 text-sky-600' : 'text-gray-500 hover:text-sky-600 hover:bg-sky-50/50'}
-            ${!expanded && !isMobile ? 'justify-center' : ''}
+            flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 relative
+            ${isActive
+              ? 'text-[#F3DC93] bg-[#D4AF37]/10 ring-1 ring-inset ring-[#D4AF37]/25'
+              : 'text-[#8C8777] hover:text-[#EBD693] hover:bg-[#D4AF37]/[0.06]'
+            }
+            ${!expanded && !isMobile ? 'justify-center px-2' : ''}
           `}
         >
           <div className="relative flex-shrink-0">
-            <Bell size={20} />
+            <Bell size={19} />
             {unreadCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full px-1 leading-none">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center bg-[#D4AF37] text-[#171204] text-[10px] font-extrabold rounded-full px-1 leading-none ring-2 ring-[#0A0B0D]">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </div>
-          {(expanded || isMobile) && <span className="text-sm font-medium whitespace-nowrap">Notifications</span>}
+          {(expanded || isMobile) && <span className="text-[13px] font-semibold whitespace-nowrap">Notifications</span>}
         </NavLink>
 
-        <div className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border-t border-sky-100 mt-1 pt-3 ${!expanded && !isMobile ? 'justify-center px-1' : ''}`}>
-          <div className="w-9 h-9 rounded-full flex-shrink-0 bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center">
-            <span className="text-sm font-bold text-white">{getInitial()}</span>
+        <div
+          className={`flex items-center gap-3 px-3 py-3 rounded-xl bg-[#111216]/80 border border-[#D4AF37]/10 mt-1.5 ${
+            !expanded && !isMobile ? 'justify-center px-1' : ''
+          }`}
+        >
+          <div className="w-9 h-9 rounded-full flex-shrink-0 bg-gradient-to-br from-[#F0D887] via-[#D4AF37] to-[#9A7A24] flex items-center justify-center ring-1 ring-[#D4AF37]/40">
+            <span className="text-sm font-extrabold text-[#171204]">{getInitial()}</span>
           </div>
           {(expanded || isMobile) && (
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-800 truncate">{user?.full_name || 'User'}</p>
-              <p className="text-xs text-gray-400 truncate">{user?.email || ''}</p>
+              <p className="text-[13px] font-semibold text-[#F4EFE3] truncate">{user?.full_name || 'User'}</p>
+              <p className="text-[11px] text-[#837E71] truncate">{user?.email || ''}</p>
             </div>
           )}
         </div>
 
         <button
           onClick={logout}
-          className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all duration-200 ${!expanded && !isMobile ? 'justify-center' : ''}`}
+          className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-[#7A7566] hover:text-red-400 hover:bg-red-500/10 transition-all duration-200 ${
+            !expanded && !isMobile ? 'justify-center px-2' : ''
+          }`}
         >
-          <LogOut size={20} className="flex-shrink-0" />
-          {(expanded || isMobile) && <span className="text-sm font-medium whitespace-nowrap">Logout</span>}
+          <LogOut size={19} className="flex-shrink-0" />
+          {(expanded || isMobile) && <span className="text-[13px] font-semibold whitespace-nowrap">Logout</span>}
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="flex h-screen bg-gray-50 text-gray-900 overflow-hidden">
-      <div ref={sidebarRef} className="hidden md:block flex-shrink-0 transition-all duration-300 ease-in-out" style={{ width: expanded ? '224px' : '64px' }} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+    <div className="flex h-screen bg-[#08090B] text-[#F4EFE3] overflow-hidden">
+      <div
+        ref={sidebarRef}
+        className="hidden md:block flex-shrink-0 transition-all duration-300 ease-in-out"
+        style={{ width: expanded ? '240px' : '72px' }}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
         <SidebarContent />
       </div>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-sky-100 bg-white/80 backdrop-blur-sm flex-shrink-0 z-30">
-          <div className="flex items-center gap-3">
-            <h1 className="text-lg font-semibold text-gray-800 font-heading">
-              {allNavItems.find((item) => location.pathname === item.to || (item.to !== '/' && location.pathname.startsWith(item.to)))?.label || 'Gemini Trades'}
-            </h1>
+        <header className="relative h-16 flex items-center justify-between px-4 md:px-6 border-b border-[#D4AF37]/10 bg-[#0A0B0D]/85 backdrop-blur-md flex-shrink-0 z-30">
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-px gold-hairline opacity-70" />
+
+          <div className="flex items-center gap-3 min-w-0">
+            <NavLink to="/dashboard" className="md:hidden flex-shrink-0" aria-label="Ok Exchange home">
+              <BrandMark small />
+            </NavLink>
+            <div className="min-w-0">
+              <p className="hidden sm:block text-[10px] uppercase tracking-[0.28em] text-[#8A7B48]">
+                Ok Exchange
+              </p>
+              <h1 className="text-base md:text-lg font-semibold text-[#F4EFE3] font-heading truncate">
+                {currentLabel}
+              </h1>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
             <button
               onClick={logout}
-              className="md:hidden p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+              className="md:hidden p-2 rounded-xl text-[#837E71] hover:text-red-400 hover:bg-red-500/10 transition-colors"
               aria-label="Logout"
             >
-              <LogOut size={20} />
+              <LogOut size={19} />
             </button>
 
-            <NavLink to="/dashboard/notifications" className="relative p-2 rounded-lg text-gray-400 hover:text-sky-600 hover:bg-sky-50 transition-colors">
-              <Bell size={20} />
+            <NavLink
+              to="/dashboard/notifications"
+              className="relative p-2 rounded-xl text-[#837E71] hover:text-[#EBD693] hover:bg-[#D4AF37]/10 transition-colors"
+            >
+              <Bell size={19} />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[16px] h-[16px] flex items-center justify-center bg-red-500 text-white text-[9px] font-bold rounded-full px-0.5 leading-none">
+                <span className="absolute top-1 right-1 min-w-[16px] h-[16px] flex items-center justify-center bg-[#D4AF37] text-[#171204] text-[9px] font-extrabold rounded-full px-0.5 leading-none ring-2 ring-[#0A0B0D]">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
             </NavLink>
 
-            <div className="hidden sm:flex items-center gap-2.5 ml-1 pl-3 border-l border-sky-100">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center">
-                <span className="text-xs font-bold text-white">{getInitial()}</span>
+            <div className="hidden sm:flex items-center gap-2.5 ml-1 pl-3 border-l border-[#D4AF37]/12">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#F0D887] via-[#D4AF37] to-[#9A7A24] flex items-center justify-center ring-1 ring-[#D4AF37]/40">
+                <span className="text-xs font-extrabold text-[#171204]">{getInitial()}</span>
               </div>
-              <span className="text-sm font-medium text-gray-600 hidden lg:block">{user?.full_name || 'User'}</span>
+              <span className="text-sm font-semibold text-[#D8D2C3] hidden lg:block">
+                {user?.full_name || 'User'}
+              </span>
             </div>
           </div>
         </header>
 
         <main
           ref={mainRef}
-          className="flex-1 overflow-y-auto overscroll-contain p-4 pb-28 md:p-6 md:pb-6"
+          className="flex-1 overflow-y-auto overscroll-contain p-4 pb-28 md:p-6 md:pb-8"
         >
           <div key={refreshKey}>
             <Outlet />
@@ -256,7 +310,8 @@ export default function Layout() {
       <TaskPopup />
 
       {/* Mobile bottom navigation (app-style) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-sky-100 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom)]">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0A0B0D]/95 backdrop-blur-lg border-t border-[#D4AF37]/12 shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom)]">
+        <span className="pointer-events-none absolute inset-x-0 top-0 h-px gold-hairline opacity-60" />
         <div className="flex items-stretch justify-around">
           {allNavItems.map((item) => {
             const Icon = item.icon;
@@ -266,22 +321,25 @@ export default function Layout() {
                 to={item.to}
                 end={item.to === '/dashboard'}
                 className={({ isActive }) => `
-                  relative flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 py-2 transition-colors
-                  ${isActive ? 'text-sky-600' : 'text-gray-400'}
+                  relative flex flex-col items-center justify-center gap-1 flex-1 min-w-0 py-2.5 transition-colors
+                  ${isActive ? 'text-[#F3DC93]' : 'text-[#7A7566]'}
                 `}
               >
                 {({ isActive }) => (
                   <>
-                    <Icon
-                      size={21}
-                      className={isActive ? 'text-sky-500' : 'text-gray-400'}
-                    />
-                    <span className="text-[10px] font-semibold truncate max-w-full px-1">
+                    <span
+                      className={`flex items-center justify-center h-7 w-10 rounded-full transition-all ${
+                        isActive ? 'bg-[#D4AF37]/15 ring-1 ring-[#D4AF37]/25' : ''
+                      }`}
+                    >
+                      <Icon size={19} className={isActive ? 'text-[#E9CB70]' : 'text-[#7A7566]'} />
+                    </span>
+                    <span className="text-[10px] font-semibold truncate max-w-full px-1 tracking-wide">
                       {item.short || item.label}
                     </span>
                     <span
-                      className={`absolute top-0 h-[3px] w-8 rounded-b-full ${
-                        isActive ? 'bg-sky-500' : 'bg-transparent'
+                      className={`absolute top-0 h-[2px] w-8 rounded-b-full ${
+                        isActive ? 'bg-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.8)]' : 'bg-transparent'
                       }`}
                     />
                   </>

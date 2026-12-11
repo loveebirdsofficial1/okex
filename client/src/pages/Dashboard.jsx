@@ -399,7 +399,7 @@ async function fetchPrices() {
             className="font-heading font-bold text-sky-500 whitespace-nowrap"
             style={{ opacity: 0.03 }}
           >
-            Gemini Trades
+            Ok Exchange
           </span>
         </div>
 
@@ -850,13 +850,13 @@ async function fetchPrices() {
                       >
                         <stop
                           offset="5%"
-                          stopColor="#26DDF9"
+                          stopColor="#D4AF37"
                           stopOpacity={0.25}
                         />
 
                         <stop
                           offset="95%"
-                          stopColor="#26DDF9"
+                          stopColor="#D4AF37"
                           stopOpacity={0}
                         />
                       </linearGradient>
@@ -864,17 +864,17 @@ async function fetchPrices() {
 
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="#e2e8f0"
+                      stroke="#26282E"
                     />
 
                     <XAxis
                       dataKey="time"
                       tick={{
-                        fill: '#9ca3af',
+                        fill: '#837E71',
                         fontSize: 11,
                       }}
                       axisLine={{
-                        stroke: '#e2e8f0',
+                        stroke: '#26282E',
                       }}
                       tickLine={false}
                     />
@@ -882,7 +882,7 @@ async function fetchPrices() {
                     <YAxis
                       domain={['auto', 'auto']}
                       tick={{
-                        fill: '#9ca3af',
+                        fill: '#837E71',
                         fontSize: 11,
                       }}
                       axisLine={false}
@@ -900,7 +900,7 @@ async function fetchPrices() {
                     <Area
                       type="monotone"
                       dataKey="price"
-                      stroke="#26DDF9"
+                      stroke="#D4AF37"
                       strokeWidth={2}
                       fill="url(#skyChartGradient)"
                     />
@@ -908,7 +908,7 @@ async function fetchPrices() {
                     <Line
                       type="monotone"
                       dataKey="price"
-                      stroke="#157A89"
+                      stroke="#A8862C"
                       strokeWidth={1.5}
                       dot={false}
                       activeDot={false}

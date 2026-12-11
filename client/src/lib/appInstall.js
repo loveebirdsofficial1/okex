@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import api from './api';
 import { APP_VERSION_NAME } from './appVersion';
 
-const INSTALL_KEY = 'geminitrades_install_id';
+const INSTALL_KEY = 'okexchange_install_id';
 
 function getInstallId() {
   try {

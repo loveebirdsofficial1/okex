@@ -1,8 +1,19 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import { getInrRate } from '../utils/currency.js';
+import {
+  balanceSnapshot,
+  isFullBalanceRequest,
+  readAmount,
+  roundUsd,
+} from '../utils/money.js';
 
 const router = express.Router();
+
+function formatInrValue(value) {
+  return `₹${Math.round(Number(value) || 0).toLocaleString('en-IN')}`;
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -347,10 +358,11 @@ router.post('/:id/adjust-balance', async (req, res) => {
   try {
     const {
       action,
-      amount,
     } = req.body;
 
-    const value = toNumber(amount, 0);
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
+    const fullBalance = req.body.full_balance === true;
 
     if (!['add', 'deduct'].includes(action)) {
       return res.status(400).json({
@@ -358,7 +370,7 @@ router.post('/:id/adjust-balance', async (req, res) => {
       });
     }
 
-    if (value <= 0) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Amount must be greater than 0.',
       });
@@ -372,24 +384,39 @@ router.post('/:id/adjust-balance', async (req, res) => {
       });
     }
 
-    const available = getAvailableBalance(user);
+    const snapshot = balanceSnapshot(user, rate);
 
     if (action === 'deduct') {
-      if (value > available) {
+      let usd = requested.usd;
+      let inr = requested.inr;
+
+      /*
+       * Deducting the whole available balance must clear it exactly instead of
+       * leaving a few rupees behind because of USD↔INR conversion.
+       */
+      if (
+        fullBalance ||
+        isFullBalanceRequest(inr, snapshot.availableInr)
+      ) {
+        usd = snapshot.availableUsd;
+        inr = snapshot.availableInr;
+      }
+
+      if (usd > snapshot.availableUsd + 1e-8) {
         return res.status(400).json({
           message:
-            `Cannot deduct ${value}. Available balance is ${available}.`,
+            `Cannot deduct ${formatInrValue(inr)}. Available balance is ${formatInrValue(snapshot.availableInr)}.`,
           balance: user.balance || 0,
           frozen_balance: getFrozenBalance(user),
-          available_balance: available,
+          available_balance: snapshot.availableUsd,
         });
       }
 
       user.balance =
-        toNumber(user.balance, 0) - value;
+        roundUsd(Math.max(0, (Number(user.balance) || 0) - usd));
     } else {
       user.balance =
-        toNumber(user.balance, 0) + value;
+        roundUsd((Number(user.balance) || 0) + requested.usd);
     }
 
     await user.save();
@@ -425,12 +452,10 @@ router.post('/:id/adjust-balance', async (req, res) => {
 
 router.post('/:id/freeze', async (req, res) => {
   try {
-    const value = toNumber(
-      req.body.amount,
-      0
-    );
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
 
-    if (value <= 0) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Freeze amount must be greater than 0.',
       });
@@ -444,30 +469,32 @@ router.post('/:id/freeze', async (req, res) => {
       });
     }
 
-    const currentBalance = Math.max(
-      0,
-      toNumber(user.balance, 0)
-    );
+    const snapshot = balanceSnapshot(user, rate);
 
-    const currentFrozen = getFrozenBalance(user);
+    let usd = requested.usd;
+    let inr = requested.inr;
 
-    const available = Math.max(
-      0,
-      currentBalance - currentFrozen
-    );
+    /* Freezing the full available balance holds every last rupee. */
+    if (
+      req.body.full_balance === true ||
+      isFullBalanceRequest(inr, snapshot.availableInr)
+    ) {
+      usd = snapshot.availableUsd;
+      inr = snapshot.availableInr;
+    }
 
-    if (value > available) {
+    if (usd > snapshot.availableUsd + 1e-8) {
       return res.status(400).json({
         message:
-          `Cannot freeze ${value}. Available balance is ${available}.`,
-        balance: currentBalance,
-        frozen_balance: currentFrozen,
-        available_balance: available,
+          `Cannot freeze ${formatInrValue(inr)}. Available balance is ${formatInrValue(snapshot.availableInr)}.`,
+        balance: snapshot.balance,
+        frozen_balance: snapshot.frozen,
+        available_balance: snapshot.availableUsd,
       });
     }
 
     user.frozen_balance =
-      currentFrozen + value;
+      roundUsd(snapshot.frozen + usd);
 
     await user.save();
 
@@ -479,7 +506,7 @@ router.post('/:id/freeze', async (req, res) => {
 
     res.json({
       message:
-        `${value} has been frozen successfully.`,
+        `${formatInrValue(inr)} has been frozen successfully.`,
 
       balance: user.balance,
       frozen_balance: newFrozen,
@@ -503,12 +530,10 @@ router.post('/:id/freeze', async (req, res) => {
 
 router.post('/:id/unfreeze', async (req, res) => {
   try {
-    const value = toNumber(
-      req.body.amount,
-      0
-    );
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
 
-    if (value <= 0) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Unfreeze amount must be greater than 0.',
       });
@@ -522,21 +547,38 @@ router.post('/:id/unfreeze', async (req, res) => {
       });
     }
 
-    const currentFrozen =
-      getFrozenBalance(user);
+    const snapshot = balanceSnapshot(user, rate);
 
-    if (value > currentFrozen) {
+    if (snapshot.frozen <= 0) {
+      return res.status(400).json({
+        message: 'This user has no frozen amount.',
+      });
+    }
+
+    let usd = requested.usd;
+    let inr = requested.inr;
+
+    /* Unfreezing the full hold releases the exact frozen amount. */
+    if (
+      req.body.full_balance === true ||
+      isFullBalanceRequest(inr, snapshot.frozenInr)
+    ) {
+      usd = snapshot.frozen;
+      inr = snapshot.frozenInr;
+    }
+
+    if (usd > snapshot.frozen + 1e-8) {
       return res.status(400).json({
         message:
-          `Cannot unfreeze ${value}. Frozen balance is ${currentFrozen}.`,
+          `Cannot unfreeze ${formatInrValue(inr)}. Frozen balance is ${formatInrValue(snapshot.frozenInr)}.`,
         balance: user.balance || 0,
-        frozen_balance: currentFrozen,
-        available_balance: getAvailableBalance(user),
+        frozen_balance: snapshot.frozen,
+        available_balance: snapshot.availableUsd,
       });
     }
 
     user.frozen_balance =
-      currentFrozen - value;
+      roundUsd(Math.max(0, snapshot.frozen - usd));
 
     if (user.frozen_balance < 0) {
       user.frozen_balance = 0;
@@ -552,7 +594,7 @@ router.post('/:id/unfreeze', async (req, res) => {
 
     res.json({
       message:
-        `${value} has been unfrozen successfully.`,
+        `${formatInrValue(inr)} has been unfrozen successfully.`,
 
       balance: user.balance,
       frozen_balance: newFrozen,
@@ -576,12 +618,10 @@ router.post('/:id/unfreeze', async (req, res) => {
 
 router.post('/:id/add-deposit', async (req, res) => {
   try {
-    const value = toNumber(
-      req.body.amount,
-      0
-    );
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
 
-    if (value <= 0) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Deposit amount must be greater than 0.',
       });
@@ -596,15 +636,15 @@ router.post('/:id/add-deposit', async (req, res) => {
     }
 
     user.balance =
-      toNumber(user.balance, 0) + value;
+      roundUsd((Number(user.balance) || 0) + requested.usd);
 
     user.total_deposited =
-      toNumber(user.total_deposited, 0) + value;
+      roundUsd((Number(user.total_deposited) || 0) + requested.usd);
 
     await user.save();
 
     res.json({
-      message: 'Deposit added successfully.',
+      message: `${formatInrValue(requested.inr)} deposit added successfully.`,
       balance: user.balance,
       total_deposited: user.total_deposited,
       frozen_balance: getFrozenBalance(user),
@@ -628,12 +668,10 @@ router.post('/:id/add-deposit', async (req, res) => {
 
 router.post('/:id/add-withdrawal', async (req, res) => {
   try {
-    const value = toNumber(
-      req.body.amount,
-      0
-    );
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
 
-    if (value <= 0) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Withdrawal amount must be greater than 0.',
       });
@@ -648,13 +686,13 @@ router.post('/:id/add-withdrawal', async (req, res) => {
     }
 
     user.total_withdrawn =
-      toNumber(user.total_withdrawn, 0) + value;
+      roundUsd((Number(user.total_withdrawn) || 0) + requested.usd);
 
     await user.save();
 
     res.json({
       message:
-        'Withdrawal total updated successfully.',
+        `${formatInrValue(requested.inr)} withdrawal total updated successfully.`,
       balance: user.balance,
       total_withdrawn: user.total_withdrawn,
       frozen_balance: getFrozenBalance(user),
@@ -678,12 +716,10 @@ router.post('/:id/add-withdrawal', async (req, res) => {
 
 router.post('/:id/add-profit', async (req, res) => {
   try {
-    const value = toNumber(
-      req.body.amount,
-      0
-    );
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
 
-    if (value <= 0) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Profit amount must be greater than 0.',
       });
@@ -698,15 +734,15 @@ router.post('/:id/add-profit', async (req, res) => {
     }
 
     user.balance =
-      toNumber(user.balance, 0) + value;
+      roundUsd((Number(user.balance) || 0) + requested.usd);
 
     user.total_profit =
-      toNumber(user.total_profit, 0) + value;
+      roundUsd((Number(user.total_profit) || 0) + requested.usd);
 
     await user.save();
 
     res.json({
-      message: 'Profit added successfully.',
+      message: `${formatInrValue(requested.inr)} profit added successfully.`,
       balance: user.balance,
       total_profit: user.total_profit,
       frozen_balance: getFrozenBalance(user),

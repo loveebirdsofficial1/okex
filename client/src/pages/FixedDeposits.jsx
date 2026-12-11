@@ -28,7 +28,8 @@ export default function FixedDeposits() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      <div className="bg-gradient-to-br from-sky-500 to-sky-700 rounded-2xl p-6 md:p-8 text-white shadow-sm">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#1A1509] via-[#121008] to-[#0B0C0E] border border-[#D4AF37]/25 rounded-2xl p-6 md:p-8 text-white shadow-sm">
+        <div className="pointer-events-none absolute -top-16 -right-10 w-56 h-56 rounded-full bg-[#D4AF37]/20 blur-[70px]" />
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold mb-4">

@@ -14,7 +14,7 @@ const seed = async () => {
     await WalletAddress.deleteMany({});
 
     const admin = await User.create({
-      email: 'admin@geminiexchange.com',
+      email: 'admin@okexchange.com',
       password: 'admin123',
       full_name: 'Admin User',
       role: 'admin',
@@ -25,7 +25,7 @@ const seed = async () => {
     });
 
     const user1 = await User.create({
-      email: 'user@geminiexchange.com',
+      email: 'user@okexchange.com',
       password: 'user123',
       full_name: 'John Trader',
       role: 'user',
@@ -38,7 +38,7 @@ const seed = async () => {
     });
 
     const user2 = await User.create({
-      email: 'demo@geminiexchange.com',
+      email: 'demo@okexchange.com',
       password: 'demo123',
       full_name: 'Demo User',
       role: 'user',
@@ -58,9 +58,9 @@ const seed = async () => {
     ]);
 
     console.log('Seed completed!');
-    console.log('Admin: admin@geminiexchange.com / admin123');
-    console.log('User (Premium): user@geminiexchange.com / user123');
-    console.log('User (Regular): demo@geminiexchange.com / demo123');
+    console.log('Admin: admin@okexchange.com / admin123');
+    console.log('User (Premium): user@okexchange.com / user123');
+    console.log('User (Regular): demo@okexchange.com / demo123');
 
     process.exit(0);
   } catch (error) {

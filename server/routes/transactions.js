@@ -2,9 +2,14 @@ import express from 'express';
 import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
-import Setting from '../models/Setting.js';
 import { protect, adminOnly } from '../middleware/auth.js';
-import { formatInrFromUsd } from '../utils/currency.js';
+import { getInrRate, formatInrFromUsd } from '../utils/currency.js';
+import {
+  balanceSnapshot,
+  isFullBalanceRequest,
+  readAmount,
+  roundUsd,
+} from '../utils/money.js';
 
 function formatInr(value) {
   return `₹${Math.round(Number(value) || 0).toLocaleString('en-IN', {
@@ -17,44 +22,63 @@ const router = express.Router();
 
 router.post('/', protect, async (req, res) => {
   try {
-    const { type, amount, amount_inr, method, wallet_address, tx_hash } = req.body;
-    if (!type || (!amount && !amount_inr)) {
-      return res.status(400).json({ message: 'Type and amount are required' });
+    const { type, amount, amount_inr, method, wallet_address, tx_hash, full_balance } = req.body;
+
+    if (!type) {
+      return res.status(400).json({ message: 'Type is required' });
     }
 
-    let finalAmount = Number(amount);
-    let finalInr = Number(amount_inr) || 0;
+    const rate = await getInrRate();
+    const requested = readAmount({ amount, amount_inr }, rate);
+
+    if (requested.usd <= 0) {
+      return res.status(400).json({ message: 'A valid amount is required' });
+    }
+
+    let finalAmount = requested.usd;
+    let finalInr = requested.inr;
     let finalMethod = method || 'USDT_TRC20';
     let bankDetails = null;
 
     const user = await User.findById(req.user._id);
 
-    if (amount_inr && finalInr > 0) {
-      // Whole rupees only (no decimals) to avoid .99/.06 mismatches.
-      finalInr = Math.round(finalInr);
-      const setting = await Setting.findOne({ key: 'inr_rate' });
-      const rate = setting && setting.value ? Number(setting.value) : 85;
-      finalAmount = finalInr / rate;
-      if (!finalMethod) {
-        finalMethod = 'Bank Transfer';
-      }
-    } else {
-      // Normalize crypto amounts to a sane precision.
-      finalAmount = Math.round(finalAmount * 100000000) / 100000000;
-      if (finalAmount > 0) {
-        const setting = await Setting.findOne({ key: 'inr_rate' });
-        const rate = setting && setting.value ? Number(setting.value) : 85;
-        finalInr = Math.round(finalAmount * rate);
-      }
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    if (!finalMethod) {
+      finalMethod = 'Bank Transfer';
     }
 
     if (type === 'withdrawal') {
       if (!user.withdrawal_enabled) {
         return res.status(400).json({ message: 'Withdrawals are disabled for your account' });
       }
-      if (user.balance < finalAmount) {
-        return res.status(400).json({ message: 'Insufficient balance' });
+
+      const snapshot = balanceSnapshot(user, rate);
+
+      /*
+       * If the user asked for the whole available balance, deduct the exact
+       * stored amount instead of a re-converted value. Otherwise ₹1300 of
+       * available balance could leave a few rupees behind.
+       */
+      const fullBalance = snapshot.availableUsd > 0 && (
+        requested.source === 'inr'
+          ? (full_balance === true || isFullBalanceRequest(requested.inr, snapshot.availableInr))
+          : Math.abs(requested.usd - snapshot.availableUsd) <= 1e-8
+      );
+
+      if (fullBalance) {
+        finalAmount = snapshot.availableUsd;
+        finalInr = snapshot.availableInr;
       }
+
+      if (finalAmount > snapshot.availableUsd + 1e-8) {
+        return res.status(400).json({
+          message: `Insufficient available balance. Available balance is ${formatInr(snapshot.availableInr)}.`,
+        });
+      }
+
       if (finalMethod === 'Bank Transfer') {
         if (!user.bank_name || !user.bank_account_holder || !user.bank_account_number) {
           return res.status(400).json({ message: 'Please save your bank details before requesting a bank withdrawal' });
@@ -73,7 +97,7 @@ router.post('/', protect, async (req, res) => {
       user_id: req.user._id,
       user_email: req.user.email,
       type,
-      amount: finalAmount,
+      amount: roundUsd(finalAmount),
       amount_inr: finalInr,
       method: finalMethod,
       wallet_address: wallet_address || '',
@@ -129,11 +153,11 @@ router.post('/:id/approve', protect, adminOnly, async (req, res) => {
     const user = await User.findById(transaction.user_id);
     if (user) {
       if (transaction.type === 'deposit') {
-        user.balance += transaction.amount;
-        user.total_deposited += transaction.amount;
+        user.balance = roundUsd((Number(user.balance) || 0) + transaction.amount);
+        user.total_deposited = roundUsd((Number(user.total_deposited) || 0) + transaction.amount);
       } else {
-        user.balance = Math.max(0, user.balance - transaction.amount);
-        user.total_withdrawn += transaction.amount;
+        user.balance = roundUsd(Math.max(0, (Number(user.balance) || 0) - transaction.amount));
+        user.total_withdrawn = roundUsd((Number(user.total_withdrawn) || 0) + transaction.amount);
       }
       await user.save();
     }

@@ -15,10 +15,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.geminitrades.app"
+    namespace = "com.okexchange.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.geminitrades.app"
+        applicationId "com.okexchange.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 10
         versionName "1.9"

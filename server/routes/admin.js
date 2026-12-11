@@ -5,7 +5,13 @@ import Transaction from '../models/Transaction.js';
 import Notification from '../models/Notification.js';
 import AppInstall from '../models/AppInstall.js';
 import { protect, adminOnly } from '../middleware/auth.js';
-import { formatInrFromUsd } from '../utils/currency.js';
+import { getInrRate } from '../utils/currency.js';
+import {
+  balanceSnapshot,
+  isFullBalanceRequest,
+  readAmount,
+  roundUsd,
+} from '../utils/money.js';
 
 const router = express.Router();
 
@@ -126,11 +132,11 @@ router.get('/users', protect, adminOnly, async (req, res) => {
 // ==========================================
 router.post('/users/:id/freeze', protect, adminOnly, async (req, res) => {
   try {
-    const { amount, reason } = req.body;
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
+    const { reason } = req.body;
 
-    const freezeAmount = Number(amount);
-
-    if (!Number.isFinite(freezeAmount) || freezeAmount <= 0) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Please enter a valid freeze amount',
       });
@@ -144,20 +150,27 @@ router.post('/users/:id/freeze', protect, adminOnly, async (req, res) => {
       });
     }
 
-    const currentBalance = Number(user.balance || 0);
-    const currentFrozen = Number(user.frozen_balance || 0);
+    const snapshot = balanceSnapshot(user, rate);
 
-    const availableBalance =
-      currentBalance - currentFrozen;
+    let usd = requested.usd;
+    let inr = requested.inr;
 
-    if (freezeAmount > availableBalance) {
+    if (
+      req.body.full_balance === true ||
+      isFullBalanceRequest(inr, snapshot.availableInr)
+    ) {
+      usd = snapshot.availableUsd;
+      inr = snapshot.availableInr;
+    }
+
+    if (usd > snapshot.availableUsd + 1e-8) {
       return res.status(400).json({
-        message: `Only ${availableBalance.toFixed(2)} is available to freeze`,
+        message: `Only ₹${snapshot.availableInr.toLocaleString('en-IN')} is available to freeze`,
       });
     }
 
     user.frozen_balance =
-      currentFrozen + freezeAmount;
+      roundUsd(snapshot.frozen + usd);
 
     await user.save();
 
@@ -166,7 +179,7 @@ router.post('/users/:id/freeze', protect, adminOnly, async (req, res) => {
         user_id: user._id,
         title: 'Amount Frozen',
         message:
-          `${await formatInrFromUsd(freezeAmount)} has been frozen from your available balance.` +
+          `₹${inr.toLocaleString('en-IN')} has been frozen from your available balance.` +
           (reason ? ` Reason: ${reason}` : ''),
         type: 'warning',
       });
@@ -182,10 +195,10 @@ router.post('/users/:id/freeze', protect, adminOnly, async (req, res) => {
 
     res.json({
       message: 'Amount frozen successfully',
-      balance: currentBalance,
+      balance: snapshot.balance,
       frozen_balance: newFrozenBalance,
       available_balance:
-        currentBalance - newFrozenBalance,
+        snapshot.balance - newFrozenBalance,
     });
 
   } catch (error) {
@@ -205,14 +218,11 @@ router.post('/users/:id/freeze', protect, adminOnly, async (req, res) => {
 // ==========================================
 router.post('/users/:id/unfreeze', protect, adminOnly, async (req, res) => {
   try {
-    const { amount, reason } = req.body;
+    const rate = await getInrRate();
+    const requested = readAmount(req.body, rate);
+    const { reason } = req.body;
 
-    const unfreezeAmount = Number(amount);
-
-    if (
-      !Number.isFinite(unfreezeAmount) ||
-      unfreezeAmount <= 0
-    ) {
+    if (requested.usd <= 0) {
       return res.status(400).json({
         message: 'Please enter a valid unfreeze amount',
       });
@@ -226,24 +236,34 @@ router.post('/users/:id/unfreeze', protect, adminOnly, async (req, res) => {
       });
     }
 
-    const currentFrozen =
-      Number(user.frozen_balance || 0);
+    const snapshot = balanceSnapshot(user, rate);
 
-    if (currentFrozen <= 0) {
+    if (snapshot.frozen <= 0) {
       return res.status(400).json({
         message: 'This user has no frozen amount',
       });
     }
 
-    if (unfreezeAmount > currentFrozen) {
+    let usd = requested.usd;
+    let inr = requested.inr;
+
+    if (
+      req.body.full_balance === true ||
+      isFullBalanceRequest(inr, snapshot.frozenInr)
+    ) {
+      usd = snapshot.frozen;
+      inr = snapshot.frozenInr;
+    }
+
+    if (usd > snapshot.frozen + 1e-8) {
       return res.status(400).json({
         message:
-          `Only ${currentFrozen.toFixed(2)} is currently frozen`,
+          `Only ₹${snapshot.frozenInr.toLocaleString('en-IN')} is currently frozen`,
       });
     }
 
     user.frozen_balance =
-      currentFrozen - unfreezeAmount;
+      roundUsd(Math.max(0, snapshot.frozen - usd));
 
     if (user.frozen_balance < 0) {
       user.frozen_balance = 0;
@@ -256,7 +276,7 @@ router.post('/users/:id/unfreeze', protect, adminOnly, async (req, res) => {
         user_id: user._id,
         title: 'Amount Unfrozen',
         message:
-          `${await formatInrFromUsd(unfreezeAmount)} has been unfrozen and is now available.` +
+          `₹${inr.toLocaleString('en-IN')} has been unfrozen and is now available.` +
           (reason ? ` ${reason}` : ''),
         type: 'success',
       });

@@ -1,58 +1,61 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: 210 20% 98%;
-  --foreground: 215 25% 12%;
-  --card: 0 0% 100%;
-  --card-foreground: 215 25% 12%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 215 25% 12%;
-  --primary: 188 95% 56%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 215 25% 12%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
-  --accent: 188 95% 56%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
+  color-scheme: dark;
+
+  --background: 42 12% 4%;
+  --foreground: 45 28% 92%;
+  --card: 40 9% 7%;
+  --card-foreground: 45 28% 92%;
+  --popover: 40 9% 8%;
+  --popover-foreground: 45 28% 92%;
+  --primary: 43 65% 52%;
+  --primary-foreground: 42 45% 7%;
+  --secondary: 42 8% 12%;
+  --secondary-foreground: 45 25% 88%;
+  --muted: 42 8% 12%;
+  --muted-foreground: 42 8% 58%;
+  --accent: 43 65% 52%;
+  --accent-foreground: 42 45% 7%;
+  --destructive: 0 62% 52%;
   --destructive-foreground: 0 0% 98%;
-  --success: 142 71% 45%;
-  --warning: 38 92% 50%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 188 95% 56%;
-  --radius: 0.75rem;
-  --sidebar-background: 210 20% 98%;
-  --sidebar-foreground: 215 25% 40%;
-  --sidebar-border: 214 32% 91%;
-  --sidebar-accent: 188 95% 56%;
-  --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 188 95% 56%;
-  --chart-1: 188 95% 56%;
-  --chart-2: 142 71% 45%;
-  --chart-3: 0 84% 60%;
+  --success: 152 55% 48%;
+  --warning: 38 92% 55%;
+  --border: 42 10% 16%;
+  --input: 42 10% 15%;
+  --ring: 43 65% 52%;
+  --radius: 0.85rem;
+  --sidebar-background: 42 12% 5%;
+  --sidebar-foreground: 42 10% 65%;
+  --sidebar-border: 42 10% 13%;
+  --sidebar-accent: 43 65% 52%;
+  --sidebar-accent-foreground: 42 45% 7%;
+  --sidebar-ring: 43 65% 52%;
+  --chart-1: 43 65% 52%;
+  --chart-2: 152 55% 48%;
+  --chart-3: 0 62% 52%;
 }
 
 /*
- * Global brand accent: #26DDF9.
- * All `sky-*` utilities across the app now use this ramp.
+ * Ok Exchange brand accent — obsidian & gold.
+ * The whole existing `sky-*` ramp is remapped to gold so every
+ * accent across the app becomes a warm, premium gold.
  */
 @theme {
-  --color-sky-50: #F4FDFF;
-  --color-sky-100: #E5FBFE;
-  --color-sky-200: #C9F7FE;
-  --color-sky-300: #9DF0FC;
-  --color-sky-400: #5CE6FB;
-  --color-sky-500: #26DDF9;
-  --color-sky-600: #26DDF9;
-  --color-sky-700: #21C2DB;
-  --color-sky-800: #1B9FB3;
-  --color-sky-900: #157A89;
-  --color-sky-950: #0F5864;
+  --color-sky-50: #FBF5E4;
+  --color-sky-100: #F5E9C4;
+  --color-sky-200: #ECD79A;
+  --color-sky-300: #E3C46F;
+  --color-sky-400: #DDB550;
+  --color-sky-500: #D4AF37;
+  --color-sky-600: #BF9A2F;
+  --color-sky-700: #A38128;
+  --color-sky-800: #836721;
+  --color-sky-900: #634E1B;
+  --color-sky-950: #3D2F10;
 }
 
 @theme inline {
@@ -86,13 +89,17 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --radius-xl: calc(var(--radius) + 6px);
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Sora', ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
   border-color: hsl(var(--border));
+}
+
+html {
+  background-color: hsl(var(--background));
 }
 
 body {
@@ -100,18 +107,393 @@ body {
   color: hsl(var(--foreground));
   font-family: var(--font-sans);
   background-image:
-    radial-gradient(ellipse at 80% 10%, hsl(188 95% 56% / 0.05) 0%, transparent 60%),
-    radial-gradient(ellipse at 10% 90%, hsl(188 95% 56% / 0.04) 0%, transparent 50%);
+    radial-gradient(ellipse at 12% -10%, hsl(43 65% 52% / 0.10) 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 110%, hsl(43 65% 52% / 0.06) 0%, transparent 50%);
+  background-attachment: fixed;
 }
 
-::-webkit-scrollbar { width: 6px; }
+::selection {
+  background: hsl(43 65% 52% / 0.35);
+  color: #FFF8E6;
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 3px;
+  background: hsl(43 45% 40% / 0.35);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
+  background: hsl(43 65% 52% / 0.6);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6F6B60;
+}
+
+select option {
+  background-color: #14151A;
+  color: #F2EDE2;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+select:-webkit-autofill,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: #F2EDE2 !important;
+  -webkit-box-shadow: 0 0 0 1000px #14151A inset !important;
+  caret-color: #F2EDE2;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* ============================================================
+   Dark + gold skin for the existing light utility classes.
+   These rules are intentionally unlayered so they win over the
+   Tailwind utility layer without touching every page.
+   ============================================================ */
+
+/* ---- Surfaces ---- */
+.bg-white,
+.bg-white\/70,
+.bg-white\/80,
+.bg-white\/90,
+.bg-white\/95 {
+  background-color: hsl(var(--card));
+}
+
+.bg-gray-50,
+.bg-gray-50\/30,
+.bg-gray-50\/40,
+.bg-gray-50\/50,
+.bg-gray-50\/60,
+.bg-gray-50\/70,
+.bg-gray-50\/80 {
+  background-color: #0E0F12;
+}
+
+.bg-gray-100 {
+  background-color: #1A1C21;
+}
+
+.bg-gray-200 {
+  background-color: #25282E;
+}
+
+.bg-gray-900 {
+  background-color: #0A0B0D;
+}
+
+.bg-sky-50,
+.bg-sky-50\/30,
+.bg-sky-50\/40,
+.bg-sky-50\/50,
+.bg-sky-50\/60,
+.bg-sky-50\/70 {
+  background-color: rgba(212, 175, 55, 0.08);
+}
+
+.bg-sky-100 {
+  background-color: rgba(212, 175, 55, 0.14);
+}
+
+.bg-sky-400\/10,
+.bg-sky-500\/10 {
+  background-color: rgba(212, 175, 55, 0.10);
+}
+
+.bg-sky-300 {
+  background-color: #E3C46F;
+}
+
+.bg-sky-400 {
+  background-color: #DDB550;
+}
+
+.bg-sky-500 {
+  background-color: #D4AF37;
+  background-image: linear-gradient(135deg, #F0D887 0%, #D4AF37 48%, #B08A24 100%);
+  color: #171204;
+}
+
+.bg-sky-600 {
+  background-color: #BF9A2F;
+  background-image: linear-gradient(135deg, #E5C46A 0%, #C9A43A 55%, #9C7A22 100%);
+  color: #171204;
+}
+
+.hover\:bg-sky-600:hover,
+.hover\:bg-sky-500:hover {
+  background-color: #E0BF5A;
+  background-image: linear-gradient(135deg, #F6E39B 0%, #DFBB56 55%, #C09A32 100%);
+  color: #171204;
+}
+
+.hover\:bg-sky-100:hover,
+.hover\:bg-sky-50:hover,
+.hover\:bg-sky-50\/50:hover {
+  background-color: rgba(212, 175, 55, 0.14);
+}
+
+.hover\:bg-gray-50:hover {
+  background-color: #16181D;
+}
+
+.hover\:bg-gray-100:hover {
+  background-color: #1E2026;
+}
+
+.hover\:bg-gray-200:hover {
+  background-color: #292C33;
+}
+
+.hover\:bg-gray-800:hover {
+  background-color: #1B1D22;
+}
+
+/* ---- Text ---- */
+.text-gray-900,
+.text-gray-800 {
+  color: #F4EFE3;
+}
+
+.text-gray-700 {
+  color: #DCD6C7;
+}
+
+.text-gray-600 {
+  color: #BDB7A8;
+}
+
+.text-gray-500 {
+  color: #9C978A;
+}
+
+.text-gray-400 {
+  color: #837E71;
+}
+
+.text-gray-300 {
+  color: #67635A;
+}
+
+.text-gray-200 {
+  color: #45423B;
+}
+
+.text-sky-700,
+.text-sky-600 {
+  color: #E6C766;
+}
+
+.text-sky-500,
+.text-sky-400 {
+  color: #D9B44A;
+}
+
+.text-sky-300,
+.text-sky-200,
+.text-sky-100 {
+  color: #F0DFA8;
+}
+
+.text-sky-700\/80 {
+  color: rgba(230, 199, 102, 0.85);
+}
+
+.text-sky-300\/20 {
+  color: rgba(240, 223, 168, 0.16);
+}
+
+.hover\:text-sky-600:hover,
+.hover\:text-sky-500:hover,
+.hover\:text-sky-700:hover {
+  color: #F6DA80;
+}
+
+.hover\:text-gray-600:hover,
+.hover\:text-gray-700:hover {
+  color: #E2DCCD;
+}
+
+/* Gold gradient avatars/hero panels read better with deep ink text. */
+.bg-gradient-to-br.from-sky-400,
+.bg-gradient-to-br.from-sky-500 {
+  color: #171204;
+}
+
+.text-emerald-700,
+.text-emerald-600 {
+  color: #4ADE80;
+}
+
+.text-emerald-500 {
+  color: #34D399;
+}
+
+.text-red-700,
+.text-red-600 {
+  color: #F87171;
+}
+
+.text-red-500 {
+  color: #EF6B6B;
+}
+
+.text-amber-700,
+.text-amber-600 {
+  color: #FBBF24;
+}
+
+.text-amber-500 {
+  color: #F59E0B;
+}
+
+.text-blue-700,
+.text-blue-600 {
+  color: #93C5FD;
+}
+
+.text-blue-500 {
+  color: #60A5FA;
+}
+
+.text-violet-500 {
+  color: #A78BFA;
+}
+
+.text-cyan-600 {
+  color: #67E8F9;
+}
+
+.text-orange-500 {
+  color: #FB923C;
+}
+
+/* ---- Tinted panels ---- */
+.bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.10);
+}
+
+.bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.17);
+}
+
+.bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.10);
+}
+
+.bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.17);
+}
+
+.bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.10);
+}
+
+.bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.17);
+}
+
+.bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.10);
+}
+
+.bg-violet-50 {
+  background-color: rgba(139, 92, 246, 0.12);
+}
+
+.hover\:bg-red-50:hover {
+  background-color: rgba(239, 68, 68, 0.14);
+}
+
+.hover\:bg-red-100:hover {
+  background-color: rgba(239, 68, 68, 0.20);
+}
+
+.hover\:bg-emerald-100:hover {
+  background-color: rgba(16, 185, 129, 0.20);
+}
+
+/* ---- Borders ---- */
+.border-sky-100,
+.border-sky-200,
+.border-gray-100,
+.border-gray-200,
+.border-gray-50,
+.border-gray-300 {
+  border-color: hsl(var(--border));
+}
+
+.border-sky-300,
+.border-sky-400,
+.border-sky-500 {
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.border-red-200,
+.border-red-100 {
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.hover\:border-sky-200:hover,
+.hover\:border-sky-300:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+.divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: hsl(var(--border));
+}
+
+.divide-gray-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(212, 175, 55, 0.14);
+}
+
+.ring-sky-100 {
+  --tw-ring-color: hsl(var(--border));
+}
+
+.ring-sky-500\/50 {
+  --tw-ring-color: rgba(212, 175, 55, 0.5);
+}
+
+/* ---- Inputs & buttons ---- */
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+/* ---- Charts ---- */
+.recharts-cartesian-axis-tick text { fill: #837E71; font-size: 11px; }
+.recharts-cartesian-grid line { stroke: rgba(255, 255, 255, 0.07); }
+.recharts-surface { outline: none; }
+.recharts-tooltip-wrapper { outline: none; }
+
+/* ---- Brand helpers ---- */
+.text-gold-gradient {
+  background-image: linear-gradient(120deg, #F8E7A8 0%, #E3C36B 35%, #D4AF37 60%, #A8862C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-ring {
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.28), 0 12px 40px -12px rgba(212, 175, 55, 0.25);
+}
+
+.gold-hairline {
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.55), transparent);
 }
 
 @keyframes drift0 {
@@ -133,14 +515,19 @@ body {
   75% { transform: translate(40px, 10px) rotate(2deg); }
 }
 
-@keyframes pulse-sky {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(38, 221, 249, 0.3); }
-  50% { box-shadow: 0 0 0 8px rgba(38, 221, 249, 0); }
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.32); }
+  50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
 }
 
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gold-shimmer {
+  0% { background-position: -180% 0; }
+  100% { background-position: 180% 0; }
 }
 
 .animate-fade-in {
@@ -150,9 +537,10 @@ body {
 .font-heading { font-family: var(--font-heading); }
 .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-.trade-pulse { animation: pulse-sky 2s ease-in-out infinite; }
+.trade-pulse { animation: pulse-gold 2s ease-in-out infinite; }
 
-.recharts-cartesian-axis-tick text { fill: hsl(var(--muted-foreground)); font-size: 11px; }
-.recharts-cartesian-grid line { stroke: hsl(var(--border) / 0.5); }
-.recharts-surface { outline: none; }
-.recharts-tooltip-wrapper { outline: none; }
+.shimmer-gold {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 245, 205, 0.55) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: gold-shimmer 3.2s linear infinite;
+}

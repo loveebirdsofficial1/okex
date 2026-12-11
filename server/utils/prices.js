@@ -96,7 +96,7 @@ const fetchWithTimeout = async (url, timeout = 10000) => {
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'Gemini-Trades/1.0',
+        'User-Agent': 'Ok-Exchange/1.0',
       },
     });
   } finally {
