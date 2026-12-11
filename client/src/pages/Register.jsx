@@ -95,7 +95,7 @@ useEffect(() => {
       <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-block">
-            <img src="/logo-wide.jpg" alt="Ok Exchange logo" className="h-12 w-auto max-w-[230px] object-contain mx-auto" />
+            <img src="/logo-wide.png" alt="Ok Exchange logo" className="w-48 sm:w-56 h-auto object-contain mx-auto drop-shadow-[0_0_20px_rgba(212,175,55,0.3)]" />
           </Link>
           <p className="text-[#837E71] text-sm mt-3">Secure cryptocurrency trading platform</p>
         </div>

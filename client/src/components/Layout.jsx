@@ -110,9 +110,9 @@ export default function Layout() {
         {expanded || isMobile ? (
           <NavLink to="/dashboard" className="flex items-center gap-2.5 min-w-0 group">
             <img
-              src="/logo-wide.jpg"
+              src="/logo-wide.png"
               alt="Ok Exchange"
-              className="h-9 w-auto max-w-[150px] object-contain"
+              className="w-28 h-auto object-contain drop-shadow-[0_0_12px_rgba(212,175,55,0.25)]"
             />
             <span className="sr-only">Ok Exchange</span>
           </NavLink>
