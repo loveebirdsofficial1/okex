@@ -22,6 +22,7 @@ import {
 import api from '../lib/api';
 import { formatNumber, formatPrice, usdToInr } from '../lib/utils';
 import { useCurrency } from '../contexts/CurrencyContext';
+import BrandLogo from '../components/BrandLogo';
 
 const COIN_META = {
   BTC: { name: 'Bitcoin', color: 'from-orange-400 to-amber-600' },
@@ -120,7 +121,7 @@ export default function Home() {
         <span className="pointer-events-none absolute inset-x-0 top-0 h-px gold-hairline opacity-70" />
         <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/logo-wide.png" alt="Ok Exchange logo" className="w-28 sm:w-32 h-auto object-contain drop-shadow-[0_0_14px_rgba(212,175,55,0.25)]" />
+            <BrandLogo className="h-11 sm:h-12 w-auto drop-shadow-[0_0_14px_rgba(212,175,55,0.25)]" />
             <span className="sr-only">Ok Exchange</span>
           </Link>
 
@@ -394,7 +395,7 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="col-span-2 md:col-span-1">
               <div className="mb-3">
-                <img src="/logo-wide.png" alt="Ok Exchange logo" className="w-44 h-auto object-contain" />
+                <BrandLogo className="h-12 w-auto" />
               </div>
               <p className="text-[#9C978A] text-sm leading-relaxed">
                 A secure crypto trading platform with India bank deposits and withdrawals via NEFT/UPI.

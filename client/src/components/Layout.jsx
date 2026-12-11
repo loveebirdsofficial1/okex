@@ -15,6 +15,7 @@ import { useAuth } from '../contexts/AuthContext';
 import api from '../lib/api';
 import TaskPopup from './TaskPopup';
 import PullToRefresh from './PullToRefresh';
+import BrandLogo, { BrandMark } from './BrandLogo';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
@@ -80,19 +81,6 @@ export default function Layout() {
       (item) => location.pathname === item.to || (item.to !== '/' && location.pathname.startsWith(item.to))
     )?.label || 'Ok Exchange';
 
-  const BrandMark = ({ small = false }) => (
-    <div
-      className={`relative flex items-center justify-center overflow-hidden rounded-xl bg-black ring-1 ring-[#D4AF37]/25 ${
-        small ? 'h-9 w-9' : 'h-10 w-10'
-      }`}
-    >
-      <span className={`font-heading font-extrabold text-gold-gradient ${small ? 'text-sm' : 'text-base'}`}>
-        OK
-      </span>
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px gold-hairline" />
-    </div>
-  );
-
   const SidebarContent = ({ isMobile = false }) => (
     <div
       className={`
@@ -109,16 +97,12 @@ export default function Layout() {
       >
         {expanded || isMobile ? (
           <NavLink to="/dashboard" className="flex items-center gap-2.5 min-w-0 group">
-            <img
-              src="/logo-wide.png"
-              alt="Ok Exchange"
-              className="w-28 h-auto object-contain drop-shadow-[0_0_12px_rgba(212,175,55,0.25)]"
-            />
+            <BrandLogo className="h-12 w-auto drop-shadow-[0_0_14px_rgba(212,175,55,0.25)]" />
             <span className="sr-only">Ok Exchange</span>
           </NavLink>
         ) : (
           <NavLink to="/dashboard" aria-label="Ok Exchange">
-            <BrandMark small />
+            <BrandMark className="h-9 w-9" />
           </NavLink>
         )}
       </div>
@@ -250,7 +234,7 @@ export default function Layout() {
 
           <div className="flex items-center gap-3 min-w-0">
             <NavLink to="/dashboard" className="md:hidden flex-shrink-0" aria-label="Ok Exchange home">
-              <BrandMark small />
+              <BrandMark className="h-9 w-9" />
             </NavLink>
             <div className="min-w-0">
               <p className="hidden sm:block text-[10px] uppercase tracking-[0.28em] text-[#8A7B48]">

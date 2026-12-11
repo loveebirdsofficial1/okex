@@ -8,6 +8,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import api from '../lib/api';
+import BrandLogo from '../components/BrandLogo';
 
 const DEFAULT_APK_URL =
   'https://trades-with-all-1.onrender.com/downloads/OkExchange.apk';
@@ -46,13 +47,13 @@ export default function Download() {
         </Link>
 
         <Link to="/">
-          <img src="/logo-wide.png" alt="Ok Exchange" className="w-28 sm:w-32 h-auto object-contain drop-shadow-[0_0_14px_rgba(212,175,55,0.25)]" />
+          <BrandLogo className="h-11 w-auto drop-shadow-[0_0_14px_rgba(212,175,55,0.25)]" />
         </Link>
       </header>
 
       <main className="relative max-w-3xl mx-auto px-4 pb-16">
         <div className="bg-[#0E0F12] rounded-2xl border border-[#D4AF37]/15 shadow-2xl p-6 sm:p-8 text-center">
-          <img src="/logo-wide.png" alt="Ok Exchange" className="w-52 sm:w-60 h-auto mx-auto object-contain drop-shadow-[0_0_24px_rgba(212,175,55,0.3)]" />
+          <BrandLogo className="h-20 sm:h-24 w-auto mx-auto drop-shadow-[0_0_24px_rgba(212,175,55,0.3)]" />
 
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 font-heading mt-4">
             Ok Exchange Android App

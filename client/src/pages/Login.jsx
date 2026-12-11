@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { Loader2, ShieldCheck } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -32,7 +33,7 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-block">
-            <img src="/logo-wide.png" alt="Ok Exchange logo" className="w-48 sm:w-56 h-auto object-contain mx-auto drop-shadow-[0_0_20px_rgba(212,175,55,0.3)]" />
+            <BrandLogo className="h-16 sm:h-20 w-auto mx-auto drop-shadow-[0_0_22px_rgba(212,175,55,0.3)]" />
           </Link>
           <p className="text-[#837E71] text-sm mt-3">Secure cryptocurrency trading platform</p>
         </div>
